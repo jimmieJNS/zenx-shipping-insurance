@@ -116,7 +116,7 @@ class ot_insurance extends base
             static fn ($value) => strtolower(trim((string)$value)),
             explode(',', (string)zen_config(
                 'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_EXCLUDED_SHIPPING',
-                'storepickup,posinstore'
+                'storepickup'
             ))
         ));
         if (in_array($shipping_code, $excluded, true)) {
@@ -389,7 +389,7 @@ class ot_insurance extends base
             ['Tax Class', 'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_TAX_CLASS', '0',
                 'Use the following tax class on the insurance premium.', 10,
                 'zen_cfg_pull_down_tax_classes(', 'zen_get_tax_class_title'],
-            ['Excluded Shipping Modules', 'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_EXCLUDED_SHIPPING', 'storepickup,posinstore',
+            ['Excluded Shipping Modules', 'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_EXCLUDED_SHIPPING', 'storepickup',
                 'Comma-separated shipping module codes that never offer insurance (pickup methods by default).', 11, null, null],
         ];
 

@@ -1,64 +1,55 @@
-# zenX Shipping Insurance — Instructions
-
-Version v1.0.0 · Requires Zen Cart 2.2.0, 2.2.1 or 2.2.2 · Author: zenX
+# zenX Shipping Insurance — Instructions (v1.0.0)
 
 ## What it does
 
-Optional shipping insurance at checkout. The customer can add insurance to a shipped order; the premium is a percentage of the merchandise subtotal or a flat amount, with optional minimum/maximum premium and minimum order subtotal settings. It is an order-total module (`ot_insurance`).
-
-## Requirements
-
-Zen Cart 2.2.x only. No other plugin required. Only applies to shipped orders — pickup shipping methods can be excluded.
+Optional shipping insurance at checkout as an order-total module (`ot_insurance`, the standard Zen Cart order-total naming). The customer can add insurance to a shipped order; the premium is a percentage of the merchandise subtotal or a flat amount, with optional minimum/maximum premium, minimum order subtotal, tax class, pre-select, and excluded shipping modules (default excludes `storepickup` only).
 
 ## Install
 
-1. In your Zen Cart admin, go to **Modules > Plugin Manager**.
-2. If the plugin is already listed, skip to step 4. Otherwise, upload the
-   plugin folder (`JnsShippingInsurance`) into your store's
-   `zc_plugins/` directory, keeping the version folder inside it
-   (`zc_plugins/JnsShippingInsurance/v1.0.0/`).
-3. In **Modules > Plugin Manager**, find the plugin in the list and click
-   **Install**. The installer creates the tables and settings it needs.
-4. If your admin profile does not see the new menu item, go to
-   **Admin > Admins > Admin Profiles**, edit your profile, and tick the
-   new page.
-5. Test on a copy of your store first if you can, and take a backup
-   (files + database) before installing any plugin.
+1. Back up your store files and database.
+2. Unzip the package and copy the `JnsShippingInsurance` folder into your store so the plugin files sit at exactly `zc_plugins/JnsShippingInsurance/v1.0.0/` (i.e. `zc_plugins/JnsShippingInsurance/v1.0.0/manifest.php` must exist). Do not copy the `admin/` or `catalog/` folders into your store root — encapsulated plugins load from `zc_plugins/` only.
+3. In Zen Cart admin go to **Modules > Plugin Manager**, find **zenX Shipping Insurance** (v1.0.0), and click **Install**, then make sure it shows as enabled/installed.
+4. Grant the plugin's admin page (if any) to other admin profiles under Admin Access if needed; the superuser profile is granted automatically.
+
+## Configure / use
+
+Modules > Order Total > Shipping Insurance. Keys: `MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_STATUS` (default true), `_SORT_ORDER` (295), `_TYPE` (percent), `_PERCENT` (1.00), `_FLAT` (4.95), `_MIN_PREMIUM`, `_MAX_PREMIUM`, `_MIN_ORDER` (0 = no limit), `_DEFAULT_SELECTED` (false), `_TAX_CLASS` (0), `_EXCLUDED_SHIPPING` (`storepickup`). Installing also adds `ot_insurance.php` to `MODULE_ORDER_TOTAL_INSTALLED` (before `ot_tax.php`); uninstalling removes it. You are responsible for actually insuring parcels with your carrier — this module only charges the premium.
+
+## Upgrade
+
+1. Back up files and database.
+2. Copy the new version folder alongside the old one (`zc_plugins/JnsShippingInsurance/<new-version>/`), then in **Modules > Plugin Manager** install/upgrade to the new version. Do not uninstall first — uninstalling removes settings (see below).
+3. After Plugin Manager shows the new version installed, the old version folder may be deleted.
+4. Reinstalling this same version (v1.0.0): replace the files in `zc_plugins/JnsShippingInsurance/v1.0.0/` and re-run Install in Plugin Manager if prompted; existing data and settings are preserved (installers are idempotent and never overwrite existing configuration values).
 
 ## Uninstall
 
-Go to **Modules > Plugin Manager**, select the plugin and click
-**Uninstall**. Uninstalling removes the plugin's files from the store
-and its admin pages. Check the plugin's own notes below for anything
-it stores in the database that uninstalling does or does not remove.
+In **Modules > Plugin Manager**, click **Uninstall** for zenX Shipping Insurance, then optionally delete the `zc_plugins/JnsShippingInsurance/v1.0.0/` folder. No core files were edited, so nothing else needs reverting.
 
-## Configure
+### Data retained on uninstall
 
-After installing the plugin, the module is installed as an order total. Its settings live in **Modules > Order Total > Shipping Insurance**:
-- **Status** — enable or disable it.
-- **Sort Order** — where it appears among the order totals.
-- **Type** — `percent` or `flat`.
-- **Percent / Flat amount** — the premium.
-- **Minimum Premium** and **Maximum Premium**.
-- **Minimum Order** — only offer insurance when the merchandise subtotal is at least this amount (0 = offer it on every shipped order).
-- **Default Selected** — whether the insurance checkbox starts checked (default unchecked, opt-in).
-- **Tax Class** — the tax class on the premium.
-- **Excluded Shipping** — comma-separated shipping module codes that never offer insurance (pickup methods by default).
+No plugin tables. Past orders keep their insurance order-total lines in core order tables. All `MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_*` keys are removed and `ot_insurance.php` is removed from `MODULE_ORDER_TOTAL_INSTALLED`.
 
-## How to use it
+## Purge (delete retained data permanently)
 
-1. Enable and set the premium in **Modules > Order Total > Shipping Insurance**.
-2. At checkout the customer sees the insurance checkbox with the premium and can tick or untick it.
-3. The premium appears as its own line in the order totals.
+Only do this after uninstalling, with a fresh database backup. In the SQL below replace `<DB_PREFIX>` with your store's table prefix from `includes/configure.php` (`DB_PREFIX`, often empty — then just remove the placeholder).
 
-Day to day: there is nothing to do per order. If you change your shipping methods, check the excluded-shipping list still matches.
+```sql
+-- Nothing to drop. If keys remain after a manual removal:
+DELETE FROM `<DB_PREFIX>configuration` WHERE configuration_key LIKE 'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_%';
+-- and remove 'ot_insurance.php;' from MODULE_ORDER_TOTAL_INSTALLED in Configuration.
+```
+
+Also remove any leftover admin-page rows if present: `DELETE FROM `<DB_PREFIX>admin_pages` WHERE page_key LIKE 'toolsJns%';` — only for this plugin's page key, and only if you are sure no other zenX plugin uses it.
+
+## External services
+
+None. No insurer API, rating service, or network call; the premium is calculated locally.
 
 ## Notes and conflicts
 
-The premium is calculated on the merchandise subtotal (before shipping and tax). Test a checkout after changing the type or percentage.
-## Tested on a clean store
+Works with any shipping modules; add their codes (no spaces) to Excluded Shipping Modules for pickup/free methods you do not want insured.
 
-Test-installed Dec 11, 2026 on a fresh Zen Cart 2.2.2 store with only the demo catalog. The order-total module originally called `zen_config()`, a helper that only exists when the One-Page Checkout plugin is installed; on a stock store the whole Modules > Order Total page crashed. Fixed: the plugin now defines the same tiny helper itself when it is missing. Verified end to end: the insurance checkbox appears at checkout and charges 1% of the merchandise subtotal (for example $3.00 on a $299.99 order).
+## License
 
----
-*zenX plugin for Zen Cart. Install on a test copy of your store first, and keep a backup.*
+GPL-2.0 — see LICENSE.

@@ -64,7 +64,7 @@ class ScriptedInstaller extends ScriptedInstallBase
                 'zen_cfg_pull_down_tax_classes(', 'zen_get_tax_class_title',
             ],
             'MODULE_ORDER_TOTAL_SHIPPING_INSURANCE_EXCLUDED_SHIPPING' => [
-                'Excluded Shipping Modules', 'storepickup,posinstore',
+                'Excluded Shipping Modules', 'storepickup',
                 'Comma-separated shipping module codes that never offer insurance (pickup methods by default).',
                 null, null,
             ],
